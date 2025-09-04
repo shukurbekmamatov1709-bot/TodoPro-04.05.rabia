@@ -2,6 +2,7 @@ import { useState } from "react";
 import Card from "./Card";
 import TodoForm from "./TodoForm";
 import TodoList from "./TodoList";
+import FilterBar from "./FilterBar";
 
 export interface Todo {
   id: string;
@@ -11,6 +12,8 @@ export interface Todo {
 
 const TodoApp = () => {
   const [todos, setTodos] = useState<Todo[]>([]);
+
+ const [filter, setFilter] = useState<"All" | "Done" | "Active">("All");
 
   const addTodo = (value: string) => {
     const newTodo: Todo = { id: crypto.randomUUID(), value, done: false };
@@ -26,13 +29,21 @@ const TodoApp = () => {
     );
   };
 
+
+  const filtered = todos.filter((todo) => {
+    if (filter === "All") return true;       // все
+    if (filter === "Done") return todo.done; //  готовые
+    if (filter === "Active") return !todo.done; // в процессе
+    return true;
+  });
+
   return (
     <div>
       <Card>
         <h1>Todo list</h1>
-
+<FilterBar  filter={filter} onChangeFilter={setFilter} />
         <TodoForm onAddTodo={addTodo} />
-        <TodoList todos={todos} onToggle={toggleTodo} />
+        <TodoList todos={filtered} onToggle={toggleTodo} />
       </Card>
     </div>
   );
